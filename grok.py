@@ -226,7 +226,8 @@ def get_retry_after_seconds(error: Exception) -> float | None:
     response = getattr(error, "response", None)
     headers = getattr(response, "headers", None)
     if headers is not None:
-        value = headers.get("retry-after")
+        # HTTP headers are case‑insensitive; check common variants
+        value = headers.get("retry-after") or headers.get("Retry-After")
         if value is not None:
             delay = parse_delay(value)
             if delay is not None:
