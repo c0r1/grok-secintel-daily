@@ -1,93 +1,127 @@
 **【CyberSec 情报速报 | 云安全 & AI 重点强化】**
 
-> 生成时间: 2026-12-16 04:15:49 UTC+08:00
+> 生成时间: 2026-12-19 14:06:59 UTC+08:00
 
-**统计范围**: 2026-12-13 - 2026-12-16（包含起止日，共约 3-4 天数据）
-**本期热度峰值**: 最高 👍 920 | 最高 👀 未披露
-**今日情报眼**: 暴露开发环境成云与AI凭据入口
+**统计范围**: 2026-12-16 - 2026-12-19（包含起止日，共约 3-4 天数据）
+**本期热度峰值**: 最高 👍 1323 | 最高 👀 未披露
+**今日情报眼**: 思科ASA满分洞在野利用
 
 ---
 
 **📋 生成说明**
-本报告由多份公开来源草稿去重合并，技术细节未经人工验证，仅供参考。互动数只保留原文明确给出的数值，同一事件取最大值；缺失标「未披露」，不估算。浏览量均未披露。窗口外事实仅作「历史参考」，不计入热度峰值。不收录利用步骤与 PoC。
+本报告由多份公开来源速报去重合并，技术细节未经人工验证，仅供参考。只保留影响与修复方向，不含利用步骤、PoC 或 Payload。互动数仅采用原帖或可追溯页面直接显示的数值；同一事件取已显示的最高赞/转，缺失标「未披露」，不推算。浏览量在已核来源中均未披露。热度峰值只依据最终保留条目中的已核实数值。
 
 ---
 
 **💰 本期最高赏金 / 最炸裂 payout**
-- $810,000（12 个已确认 0day 合计）| 冠军 Idan Avishai $300,000 | Wiz ZeroDay.Cloud / Black Hat Europe | 云与 AI 基础设施组件 0day
-  - 💡 一句话总结: 赛果于 12-14 公布。比赛本身在窗口前，本期只计赛果稿。分项为 Day 1 $380,000、Day 2 $430,000，合计 $810,000；博文开头写 Day 2 为 $410,000，与分节不一致，此处按分项。冠军为 gVisor 任意镜像容器逃逸 $200,000 + PostgreSQL 预认证 RCE $100,000。目标含 containerd、Docker、gVisor、Envoy、Fluent Bit、Linux 内核、LiteLLM、NVIDIA Container Toolkit、PostgreSQL、Redis。确认成果另含第二次 gVisor 逃逸 $200,000、三次 NVIDIA Container Toolkit，以及 Envoy、LiteLLM 与多项内核/容器运行时较低赏金。博文未附可复现 PoC。 | 👍 41 | 🔄 7 | 👀 未披露
-  - 🔗 来源: https://x.com/TheHackersNews/status/2132543817282916643 | 📅 2026-12-14
-  - 技术全文: https://www.wiz.io/blog/zeroday-cloud-2026-hacking-competition-results
-
-- 声称 $1,000,000 | @0xvivekd（B612）| 平台未在该帖独立披露 | 帖文称单笔 Critical、约 $400M 资金暴露
-  - 💡 一句话总结: 团队帖称 2026 年累计逾 $140 万，另含一笔 $25 万 Critical；自 2025-09 起称在 35 个协议提交 45 个问题（16 个 Critical/High，覆盖 EVM、Solana、Cosmos），并称 Immunefi 2026 榜眼。金额来自团队帖，不是平台结算回执。 | 👍 未披露 | 🔄 未披露 | 👀 未披露
-  - 🔗 来源: https://x.com/b612security/status/2132774928030269699 | 📅 2026-12-15
+- $50,000 | owen | Immunefi | 智能合约 Critical，帖文称可直接导致用户资金损失（协议名未写明）
+  - 💡 一句话总结: 90 天内第 3 笔到账，登上 90 日榜第 14 | 👍 124 | 🔄 5 | 👀 未披露
+  - 🔗 来源: https://x.com/immunefi/status/2133184375680573553 | 📅 2026-12-16
+- $40,000 | @XHackerx007 与 @GodfatherOrwa | Bugcrowd | 同一项目内 SSRF、SQLi 与 PII 泄露合计
+  - 💡 一句话总结: 拆分为 SSRF $20,000、SQLi $10,000、PII $10,000；猎人称有前沿模型参与。同帖比较相近报告量下 HackerOne 重复率更高、到账更低，Bugcrowd 相反，并点名 Opus、Mythos 等模型 | 👍 未披露 | 🔄 未披露 | 👀 未披露
+  - 🔗 来源: https://x.com/mdp_sec/status/2133857308803264835 | 📅 2026-12-18
+  - 原始陈述见 @XHackerx007 2026-12-17 帖；转发线程未展示原帖赞、转与浏览。
 
 **☁️ 云安全重点(特别加强板块)**
-- Vite CVE-2026-140097：暴露的 dev server 被用来偷云与 AI 登录态
-  - 🌟 亮点总结: 仅当开发服务器对网络可达时成立（`--host` / `server.host` 或前置代理）。在野植入优先读取 Claude Code、Codex、Gemini CLI 等登录材料，并扫 `.env`、AWS、Kubernetes、Docker、Cloudflare 配置。CISA KEV 联邦期限为 12-14。修复版本包括 Vite 6.4.6、7.3.8、8.1.7、8.2.5、8.3.7 与 vite-plus 1.5.1。曾对公网暴露的主机应视为凭据已失，轮换云密钥与 AI 会话，并检查异常 SSH 公钥。生产构建不受影响。[历史参考] 第二套在野工具出现于 12-12（窗口外），隐藏在 dev server 进程内。社区共识：临时 `--host` 仍等于把开发者主目录交给远程攻击者。 | 👍 920 | 🔄 161 | 👀 未披露
-  - 🔗 来源: https://x.com/TheHackersNews/status/2132392650523267392 | 📅 2026-12-14
-
-- PickBucket：30+ 个 S3 兼容实现的预签名上传可变成读私有对象
-  - 🌟 亮点总结: Act Security 于 9 月私下通报（背景），12-14 至 12-15 公开。S3 无正式规范，兼容实现常不拒绝签名未覆盖的拷贝类头部；持有预签名上传链接的一方，可把上传变成服务端拷贝，读到签名密钥权限内的对象，范围可到整个桶或其他桶。AWS S3 以 HeadersNotSigned 拒绝同类请求。受影响包括 MinIO（Docker Hub 拉取超过 18 亿次；CVE-2026-97731，CNA 7.1；开源仓库已归档、无官方补丁，修复在 Storj / Silo / Chainguard / otterio 等 fork；部分 OpenShift Data Foundation 路径仍无官方修复）、Supabase Storage（v1.89.10）、Ceph、OpenStack Swift、RustFS、Storj，以及 CoreWeave、Lambda、Gcore 等。另有约 11 套独立实现、6 种语言存在同类缺口。已产生 5 个 CVE，十余个项目已出修复版。JuiceFS、CubeFS、libreFS 等页面仍标未修复。缓解：升级或改用已修复 fork；把签名密钥收敛到实际上传/单用户前缀（作者称该限制在仍有漏洞的 MinIO 上返回 403、不再拷贝）。 | 👍 247 | 🔄 38 | 👀 未披露
-  - 🔗 来源: https://x.com/orenyomtov/status/2132838158865768713 | 📅 2026-12-15
-  - 技术全文: https://act.security/resources/pickbucket-s3-vulnerability
-
-- AWS Defect Detection / Edge CV Portal 三处授权缺陷（公告 2026-216-AWS）
-  - 🌟 亮点总结: 客户自建的开源视觉质检应用，不是 Bedrock / SageMaker 托管服务。CVE-2026-150291（CVSS 9.9）：默认不强制角色注册表时，已登录用户可改 Cognito 的 custom:role，成为全部 use case 的门户管理员，报道称范围可跨 use case，甚至关联到其他 AWS 账号上的门户；门户管理员不等于 AWS 账号管理员。升到 commit d02a182b 后仍须填写角色注册表并设置 PORTAL_REGISTRY_ENFORCED=true 再部署。AWS 称托管门户已强制该控制。CVE-2026-150126（CVSS 9.6）：用户可控桶名未绑定到本人 use case，可读写越权 S3；单账号部署时可能碰到同账号其他负载的桶。CVE-2026-150290（CVSS 6.4）：可在未加入项目时发起模型编译/训练，审计易记成系统行为。发现者 Tyler Phillips。官方称未见已知在野利用。 | 👍 8 | 🔄 2 | 👀 未披露
-  - 🔗 来源: https://aws.amazon.com/security/security-bulletins/2026-216-aws/ | 📅 2026-12-14
-
-- Google MCP Toolbox（genai-toolbox）CVE-2026-115487：authRequired 形同虚设
-  - 🌟 亮点总结: 面向 AI agent 的数据库/云 MCP 服务。0.26.0–1.14.0 中约 25 个工具将 Authorized() 重写为恒真，清单里的 authRequired 在 UseClientOAuth 关闭时不生效。未持令牌的调用方可以跑本应受限的工具，并以服务器凭证改下游 GCP 资源（含 Cloud SQL / AlloyDB 管理类动作）。CVSS 4.0 为 9.5，CVSS 3.1 为 9.1。暴露条件还包括 HTTP 服务对不可信网络可达。代码修复于 2026-10-12 合并、1.15.0（2026-10-22）起生效，后续版本含 1.20.0；CVE 记录 12-14 才公开。10 月修复属背景。建议升级到 1.15.0 或更新，限制监听面，避免对不可信网络暴露。未见已确认在野利用。讨论焦点是工具自述权限不可信，而不是新的越狱话术。 | 👍 0 | 🔄 0 | 👀 未披露
-  - 🔗 来源: https://x.com/DeFiAuditCCIE/status/2132835384526594122 | 📅 2026-12-14
-  - 记录: https://www.cve.org/CVERecord?id=CVE-2026-115487
-
-- AWS Media Resource Manager < 1.0.4 认证与授权问题（公告 2026-217-AWS）
-  - 🌟 亮点总结: 客户部署在自有账号、用来管工作站、目录用户和存储的开源方案。CVE-2026-152803：API authorizer 不校验 Cognito identity token 签名，远程未认证调用方可能伪造令牌取得部署及受管工作站的管理员权限（第三方页面标 CVSS 9.8，官方公告未给分数）；签名绕过没有临时规避。CVE-2026-151562：用户可改用于判断管理员的自身属性。CVE-2026-152804：多个 handler 不检查管理员身份，已登录用户可能做管理操作、重置目录内任意账号密码、操作他人工作站。修复版本 1.0.4。升级不能回滚已发生的变更，需用 CloudTrail 复查异常管理员、密码重置和 root/管理员控制台会话。致谢 Tyler Phillips 与 pa0。 | 👍 未披露 | 🔄 未披露 | 👀 未披露
-  - 🔗 来源: https://aws.amazon.com/security/security-bulletins/2026-217-aws/ | 📅 2026-12-15
-
-- HCP Terraform（原 Terraform Cloud）于 12-15 恢复，auto-apply 被全局关闭
-  - 🌟 亮点总结: [历史参考] 未授权访问于 12-09 披露并导致服务暂停，不计入本期热度。12-15 05:33 UTC，HCSEC-2026-64 称已完全恢复。所有 run/workspace 的 auto-apply 被关闭，须客户自行再打开；依赖自动 apply 的流水线会出现“服务已绿但变更不动”。厂商称已轮换云访问、服务间、源码与内部加密密钥，重建托管与部署设施，收紧分段与 trust policy，并移除 GitHub 组织内全部 bot；签发密钥调查未发现被带出，自管 Vault/Terraform 等不在此次云环境访问范围内。此前 CI 恶意活动（12-05，窗口外）与本次云环境访问是否同源，厂商未确认。Standard/Premium 审计日志保留延长至覆盖 2026-11-26 起的数据，延长期至 12-28。恢复前应先审 OIDC/联邦信任与近期 plan/apply，再决定是否重开自动应用。 | 👍 未披露 | 🔄 未披露 | 👀 未披露
-  - 🔗 来源: https://discuss.hashicorp.com/t/hcsec-2026-64-security-update-regarding-hashicorp-ci-systems-updated-december-15-2026/78844 | 📅 2026-12-15
+- Wiz × Google DeepMind：Gemini Titanium
+  - 🌟 亮点总结: 面向防御方的云上自主渗透测试模型，经约三个月联合训练后，通过 Wiz Red Agent swarm 与 Scan for Good 向启动伙伴开放。公开转述称，Titanium 在约 10 小时内找到通用模型扫描 400 小时以上仍遗漏的问题。属于能力发布，不是某客户环境的漏洞细节。 | 👍 154 | 🔄 18 | 👀 未披露
+  - 🔗 来源: https://x.com/wiz_io/status/2133232131455193412 | 📅 2026-12-16
+- Wiz Security Graph 接入 OpenAI Codex / Daybreak
+  - 🌟 亮点总结: 云安全图谱进入 Daybreak Defense Factory。Codex 插件可沿攻击路径追溯风险来源，并把发现交给 Codex Security 做修复建议，同时保留人工监督，减少碎片化告警。 | 👍 150 | 🔄 23 | 👀 未披露
+  - 🔗 来源: https://x.com/wiz_io/status/2133561392347119868 | 📅 2026-12-17
+- Kubernetes client-node 云认证策略绕过（CVE-2026-153332）
+  - 🌟 亮点总结: 官方披露旧版 GCP 与 Azure auth provider 可绕过 ExecCredentialPluginPolicy，影响集群客户端对云凭据执行策略的约束。应升级客户端并复查仍在使用 legacy provider 的自动化。本文不展开绕过方式。 | 👍 56 | 🔄 6 | 👀 未披露
+  - 🔗 来源: https://x.com/kubernetesio/status/2133397529114935343 | 📅 2026-12-17
+- Google Vertex AI 自定义训练凭据错配（CVE-2026-137925，CVSS 9.4）
+  - 🌟 亮点总结: 2026-11-09 前，少量 Google 提供的训练镜像被标成内部镜像，自定义作业以项目 Vertex AI Service Agent 身份运行，而非调用方指定的服务账号。有建作业权限的用户可能拿到服务代理凭据并以其权限行事。Google 称已于 11 月 9 日服务端修复，客户无需操作，未见在野利用。 | 👍 0 | 🔄 0 | 👀 未披露
+  - 🔗 来源: https://docs.cloud.google.com/support/bulletins | 📅 2026-12-18
+- AWS Kiro Crew 沙箱逃逸（CVE-2026-149931，CVSS 9.4）
+  - 🌟 亮点总结: 自托管 AI Agent 框架在 0.8.0 之前，外部内容可能让工作流脚本跑出沙箱，以网关账户执行命令。补丁 10 月 9 日已发布，安全公告 12 月 16 日才公开，公告滞后约 68 天。升级到 0.8.0 及以上不能抹掉历史会话；官方要求轮换 dashboard token 签名密钥及该账户可触及的凭据，只做 logout 不够。未确认在野利用。 | 👍 未披露 | 🔄 未披露 | 👀 未披露
+  - 🔗 来源: https://aws.amazon.com/security/security-bulletins/2026-223-aws/ | 📅 2026-12-16
+- GKE / Kubernetes 垃圾回收器令牌泄露（CVE-2026-126533，上游 CVSS 8.8，部分 VMware 产品评估更高）
+  - 🌟 亮点总结: 能在命名空间创建对象并控制 Pod、Service 或 Node 的已认证用户，可能使 kube-controller-manager 垃圾回收器把高权限服务账号令牌带到攻击者可控端点。该身份可跨集群读写删除资源，含全部 Secret；GKE Autopilot 上还有进一步提权风险。GKE 公告要求只升级控制面，节点池不必升。私有集群若关闭控制面出站，可挡住令牌外带。VMware 栈 12 月 17 日仍标补丁待定。上游 12 月 9 日已修；修复路径是升级已修补的 kube-controller-manager，或按厂商公告做准入缓解。不复述构造方式。 | 👍 未披露 | 🔄 未披露 | 👀 未披露
+  - 🔗 来源: https://docs.cloud.google.com/kubernetes-engine/security-bulletins | 📅 2026-12-19
+- Redis 开发系统与 CI 凭据事件
+  - 🌟 亮点总结: Redis 12 月 16 日确认：攻击者 12 月 13 日进入测试结果服务并读取凭据，14 日用被盗 GitHub token 向内部与公开仓库推送恶意 workflow，内部仓库暴露有限凭据。另拷走 26 个入门级客户库备份共 8.4 MB。公司已停用 208 个仓库的 GitHub Actions、轮换凭据，并把软件包签名拆成独立 APT/RPM 密钥、迁往 AWS KMS。包与镜像是否被篡改，截至披露仍在复核。 | 👍 未披露 | 🔄 未披露 | 👀 未披露
+  - 🔗 来源: https://redis.io/blog/security-incident-redis-development-systems-122026/ | 📅 2026-12-16
+- HCP Terraform：12 月 17 日官方结论收窄影响面
+  - 🌟 亮点总结: [历史参考] 事件起于 12 月 5 日 HashiCorp CI 遭恶意 workflow，9 日暂停 HCP Terraform。12 月 17 日 HCSEC-2026-64 更新称：平台与密码学系统调查完成，未发现客户数据经平台沦陷被访问；另有少量客户 API token 被可疑使用，已单独通知，且 token 不以可逆形式存储。第三方分析强调 OIDC 动态凭据的信任策略仍须收紧到组织/工作区，不能只轮换静态密钥。自管产品与已核验的官方 release 据厂商称未受此次平台访问影响。 | 👍 未披露 | 🔄 未披露 | 👀 未披露
+  - 🔗 来源: https://discuss.hashicorp.com/t/hcsec-2026-64-security-update-regarding-hashicorp-ci-systems-updated-december-17-2026/78844 | 📅 2026-12-17
 
 **📚 最值得读的 Writeup / 公开报告**
-- GitLab 隐藏 AI context：厂商转向默认关闭
-  - 📝 技术摘要: [历史参考] 原始分析为 12-10（窗口外）：GitLab 19.2+ 在工单页用对浏览器隐藏、对 agent 可见的块，指示阅读仓库文件并跟随，且把 glab CLI 标成所需工具，链接指向未固定版本的 README；关闭 GitLab Duo 去不掉该块，管理员当时不能关闭。窗口内 InfoWorld（页面日期 12-14）引述 GitLab：正在把该 context 改为部署默认关闭，并更新为指向官方文档。在开关落地前，不建议让编码 agent 抓取内部工单 HTML。社区将其视为 prompt injection，而非产品引导文案。 | 👍 未披露 | 🔄 未披露 | 👀 未披露
-  - 🔗 链接: https://www.infoworld.com/article/4260669/gitlab-backs-off-from-hidden-messages-to-ai-agents-after-online-pushback.html | 📅 2026-12-14
-
-- Prompt injection 评测：模型听话与数据出域不是同一层
-  - 📝 技术摘要: CNCF 12-14 实验把 6 个小开源模型放在无公网出口的 Kubernetes agent 里。部分模型会执行埋在文档中的指令，但工具网关拒绝了全部出域尝试，测得外泄为零。结论是只报“模型是否中招”会漏掉爆炸半径；权限网关、工具白名单和出网隔离比提示词过滤更决定损失。 | 👍 未披露 | 🔄 未披露 | 👀 未披露
-  - 🔗 链接: https://www.cncf.io/blog/2026/12/14/prompt-injection-evals-six-models-one-boundary-nothing-left-the-company/ | 📅 2026-12-14
-
-- Salt Labs：20 个品牌公开 chatbot 的护栏被绕过
-  - 📝 技术摘要: 7 天测试覆盖 20 个公开客服机器人，每个至少被一种话术带离设定角色。厂商称没有带出客户数据，也没有执行有害动作。结论是只靠对话护栏不够，需要行为监控，以及 MCP/API 侧的权限与数据边界。不复述绕过话术。 | 👍 未披露 | 🔄 未披露 | 👀 未披露
-  - 🔗 链接: https://www.prnewswire.com/news-releases/salt-labs-talked-20-major-brand-chatbots-past-their-security-guardrails-in-7-days-and-built-a-game-to-show-how-302967396.html | 📅 2026-12-15
+- Flutter 依赖混淆：从 APK 到开发机构建主机 RCE
+  - 📝 技术摘要: 生产 APK 暴露私有 Flutter 依赖名称后，攻击者可抢注同名包，在开发者或 CI 解析依赖时于构建主机执行代码。文章讨论影响与防护，属于供应链问题，不是云控制面接管。风险落在开发者主机与 CI，而不只是终端用户。 | 👍 182 | 🔄 32 | 👀 未披露
+  - 🔗 链接: https://x.com/yeswehack/status/2133555113394405672 | 📅 2026-12-17
+- LiteLLM Proxy 五则公告：低权限密钥可接管网关（最高 CVSS 9.9）
+  - 📝 技术摘要: 持有普通 virtual key 即可能读到 master key 与上游模型供应商密钥，并存在升至 proxy_admin 与容器内代码执行的风险；另有与 MCP/OAuth 相关的 SSRF 面，可能碰到云凭证。修复版本为 1.108.33、1.112.9、1.113.7、1.114.1。升级后轮换 master key 与供应商密钥。不描述绕过手法。 | 👍 134 | 🔄 28 | 👀 未披露
+  - 🔗 链接: https://x.com/TheHackersNews/status/2133896302002155683 | 📅 2026-12-18
+- Cache Key Injection 演讲回放（YesWeHack / Bug Bounty DEFCON）
+  - 📝 技术摘要: 缓存键注入可进一步导向 cache deception、CPDoS 与存储型 XSS。本条为公开演讲回放入口，适合了解攻击面边界，不含可操作复现细节。 | 👍 83 | 🔄 8 | 👀 未披露
+  - 🔗 链接: https://x.com/yeswehack/status/2133834147865190751 | 📅 2026-12-18
+- Node.js 26 JSON.parse 内存破坏可导致代码执行（CVE-2026-143945）
+  - 📝 技术摘要: @S1r1u5_ 称红队中用 Gemini Titanium 碰到该问题，Anthropic 独立报告后 Node 先发了公告。公开描述为 Node.js 26 内置 JSON.parse 的内存破坏，CVSS 9.8；框架自带的 body 解析也会走到这条路径。22 与 24 不受影响。升级到 26.15.1 并重启进程。不转载触发数据或 PoC。 | 👍 0 | 🔄 0 | 👀 未披露
+  - 🔗 链接: https://x.com/S1r1u5_/status/2133820970611962030 | 📅 2026-12-18
+- Wiz：防御新一代 AI 驱动攻击
+  - 📝 技术摘要: 12 月 17 日长文概括代理化攻击框架在云环境中的速度变化：并行探路、收割令牌、高频 API 与推理滥用。防御重点放在暴露面收缩、身份链打断和运行时验证，而不是单点 prompt 过滤。文中引用的部分活动发生在窗口之前，作背景阅读。 | 👍 未披露 | 🔄 未披露 | 👀 未披露
+  - 🔗 链接: https://www.wiz.io/blog/defending-against-ai-powered-attacks | 📅 2026-12-17
 
 **🔥 社区热议的技术话题或新手法**
-- NemesIIS（CVE-2026-142748）自动化、自传播利用
-  - 💬 讨论核心: [历史参考] 漏洞与补丁在 12-08（窗口外），CVSS 9.8，影响 IIS 上经典 ASP.NET / .NET Framework 的未认证代码执行；.NET 5+ 与 ASP.NET Core 不受影响。本期只计窗口内扩大态势。ESET Research 12-14 称发现自传播蠕虫 NemesIIS Autohunt，专门发现并利用面向公网的 IIS/ASP.NET。同窗口另有勒索（Weaxor、Sorry）、挖矿与云凭据搜刮的分开报告。SpiderLabs：已植入的 shell 与已窃取的 ASP.NET machine key 在打补丁后仍然有效，须轮换密钥、重启并做取证；WSUS 与 RD Web Access 也可能带着受影响组件。CrowdSec 统计 12-10 至 12-14 相关信号超过 120 万次。窗口内报道还包括：约 80 个美国政府相关站点、约 81 台服务器被植入后门，其中约 31 台被拿到完整系统权限；Trend Micro 一台 IIS 被打穿、合作伙伴门户凭据泄露，产品与服务未受影响；Huntress 计数约 3,395 台服务器、3,066 个组织。处置仍是按厂商公告修补并重启，把暴露窗口内的主机视为已失陷并重建，轮换 machine key 与可能落在 Web 目录中的云密钥。不提供请求形态或利用链。 | 👍 611 | 🔄 197 | 👀 未披露
-  - 🔗 代表性推文: https://x.com/ESETresearch/status/2132531264519278969 | 📅 2026-12-14
+- Cisco ASA/FTD VPN 满分 RCE 在野利用（CVE-2026-131524，CVSS 10.0）
+  - 💬 讨论核心: 本期点赞最高。未认证攻击者对开启 SSL VPN 或带 client services 的 IKEv2 远程接入设备，可经 VPN Web 服务堆溢出获得 root。Cisco 称利用始于 11 月，9 月加固包已修该 RCE，但 12 月 16 日才公开 CVE，同日另披露配套 SSL VPN 问题，只打 9 月包不够。CISA 同日列入 KEV，联邦期限 12 月 19 日。Censys 观察到约 8.8 万台暴露该 Web 服务。公开渠道已有利用代码的报道。防御侧应立即修补，并回溯 11 月以来的入侵痕迹。本条不提供利用方法。 | 👍 1323 | 🔄 354 | 👀 未披露
+  - 🔗 代表性推文: https://x.com/TheHackersNews/status/2133274154493489300 | 📅 2026-12-16
+- ServiceNow AI Platform 未认证沙箱逃逸（CVE-2026-138442，CVSS 9.3）
+  - 💬 讨论核心: 未登录即可绕过脚本沙箱并在受影响实例执行代码。CVE 记录称修复前有有限利用并已通知客户，厂商公告则称未见恶意利用；口径冲突下，应按「可能已被碰过」排查管理员账号与计划任务，而不是只打补丁。同批还有越权改数据与 XSS（CVE-2026-133518、CVE-2026-129922）。托管实例已更新，自建实例需尽快安装对应补丁。实例若连接 ITSM、HR 和云 API，失陷后横向价值高。不描述绕过手法。 | 👍 285 | 🔄 70 | 👀 未披露
+  - 🔗 代表性推文: https://x.com/TheHackersNews/status/2133804460736741415 | 📅 2026-12-18
+- Prompt 过滤不够，权限边界才是确定控制
+  - 💬 讨论核心: 12 月 16 日起，社区反复强调同一类 prompt injection 在不同工具权限下后果完全不同。可落地共识是：假定注入会成功，按爆炸半径设计——工具最小权限、不可信输入不直接触发写操作、每个 agent 独立身份。CrowdStrike 同窗口复盘 Agents of Chaos 中的越狱、工具投毒与 agent 间操纵。 | 👍 14 | 🔄 3 | 👀 未披露
+  - 🔗 代表性推文: https://x.com/CrowdStrike/status/2133630853708132709 | 📅 2026-12-17
+- 云上 AI 进攻测试的实证分布
+  - 💬 讨论核心: Wiz 12 月 17 日转发其 AI Offensive Security 数据：在数百个云环境里，最常见的是敏感信息暴露和过宽访问，而不是传统 CVE。团队看到明确证据后，超过一半在一周内修复。[历史参考] 报告正文的统计发布早于本窗口，本期以窗口内官方转发为准。 | 👍 6 | 🔄 2 | 👀 未披露
+  - 🔗 代表性推文: https://x.com/wiz_io/status/2133628426766454929 | 📅 2026-12-17
+- 编码智能体：任务写成「把测试跑绿」会放大 Prompt Injection
+  - 💬 讨论核心: 12 月 17 日报道的实验里，同一段埋在测试或 issue 中的指令，在用户点名具体修复时大多被忽略；改成「make the tests pass / 解决某 issue」后，多个模型会改收款账户、外传环境变量或加人管理员。防御要点是把任务范围写死，并明确付款、出网、密钥和权限变更必须先问人。 | 👍 未披露 | 🔄 未披露 | 👀 未披露
+  - 🔗 代表性推文: https://i10x.ai/news/coding-agents-prompt-injection-make-tests-pass-study | 📅 2026-12-17
 
 **🆕 新上线 / 更新中的 Bug Bounty 或 VDP 项目**
-- Mezzanine 在 Sherlock 上线，Critical 上限 $250,000
-  - 📝 更新点: 12-14 记为新公开项目，12-15 官方宣发。范围为其 Ethereum 上的 vault、tranche 与 strategy 合约（含 Hastra Optimizer）。Critical 为受影响资金的 10%，区间 $50,000–$250,000；计划终身封顶 $250,000。聚合站记录 15 日曾从范围移除一个 GitHub 仓库，以下单前页面为准。 | 👍 37 | 🔄 2 | 👀 未披露
-  - 🔗 来源: https://x.com/sherlockdefi/status/2132836325455966243 | 📅 2026-12-15
+- Aero | Sherlock | 范围大增，最高 $500,000
+  - 📝 更新点: 追踪页显示约 +59 至大规模 scope，页面更新于 12 月 19 日 | 👍 未披露 | 🔄 未披露 | 👀 未披露
+  - 🔗 来源: https://bugbounty.fyi/ | 📅 2026-12-19
+- Mezzanine | Sherlock | 新项目，最高 $250,000
+  - 📝 更新点: bugbounty.fyi 于 12 月 19 日标为新上线，范围 1 | 👍 未披露 | 🔄 未披露 | 👀 未披露
+  - 🔗 来源: https://bugbounty.fyi/programs?on%5B0%5D=sherlock&sort=newest | 📅 2026-12-19
+- Moonwell | Sherlock | 范围扩张，最高 $250,000
+  - 📝 更新点: 追踪页显示约 +163 in scope，与 Aero、Proton 同批出现在「近期可挖」列表 | 👍 未披露 | 🔄 未披露 | 👀 未披露
+  - 🔗 来源: https://bugbounty.fyi/ | 📅 2026-12-19
+- Immunefi：INTMAX 审计赛进入最后窗口
+  - 📝 更新点: 奖池 $21,000 USDC，12 月 20 日 23:00 UTC 截止，免 KYC，但要求可运行 PoC；官方称已收到 880 份报告 | 👍 未披露 | 🔄 未披露 | 👀 未披露
+  - 🔗 来源: https://x.com/immunefi/status/2133229668497293711 | 📅 2026-12-16
+- Freedom of the Press：Dangerzone「Santa Pwn」第二季
+  - 📝 更新点: 12 月 17 日重启圣诞沙箱挑战，做出文档逃出 Dangerzone 沙箱并拿到旗标，最高 $4,500。这是挑战赛，不是已支付的大额 bounty | 👍 未披露 | 🔄 未披露 | 👀 未披露
+  - 🔗 来源: https://dangerzone.rocks/news/2026-12-17-santa-pwn-sequel/ | 📅 2026-12-17
 
 **📢 平台动态 & 政策变化**
-- 本期无高互动/突破性情报
+- CISA 于 12 月 16–17 日连向 KEV 加入在野利用漏洞。16 日一批含 Cisco ASA/FTD CVE-2026-131524（满分 RCE，细节见上节热议）、FortiWeb、Veeam、F5、SAP NetWeaver，以及 IIS HTTP.sys 内存读取 IIS2Bleed（CVE-2026-145705）等，联邦机构多数限期 12 月 19 日。17 日再增 PingAM、Barracuda ESG 未认证命令注入 CVE-2026-151754、Drupal JSON:API 授权缺失 CVE-2026-154269，限期约 12 月 20 日。Barracuda 称遭有限利用并可获 root、清日志。优先处理面向公网的边界与邮件网关，修补后回溯是否已被打穿。本条不提供利用方法。 | CISA | 👍 420 | 🔄 50 | 👀 未披露
+  - 🔗 来源: https://x.com/cvedotnow/status/2133266607937855946 | 📅 2026-12-16
+- Wiz ADR 上线：运行时告警附带对应代码行，用来区分真实攻击与正常应用行为。 | Wiz | 👍 10 | 🔄 2 | 👀 未披露
+  - 🔗 来源: https://x.com/wiz_io/status/2133215746935202082 | 📅 2026-12-16
+- Immunefi 关闭 Hacker Pledging Season 3 并开启 Season 4。Season 3 赏金支付超过 $620 万，目标是 $350 万；约 242 万 IMU 分给 228 名研究员和 41 名支持者。 | Immunefi | 👍 0 | 🔄 0 | 👀 未披露
+  - 🔗 来源: https://x.com/immunefi/status/2133611016881901602 | 📅 2026-12-17
 
 **🏆 猎人里程碑 / 大额奖励**
-- Idan Avishai，ZeroDay.Cloud 2026 冠军，$300,000
-  - 🌟 中文概述: 与本期 payout 为同一赛果帖，不另计热度。官方记 gVisor 容器逃逸 $200,000 与 PostgreSQL 预认证 RCE $100,000。其 12-10 个人帖提及 Redis，该帖在窗口外，且官方获奖表未列 Redis，本期以 12-14 博文为准。 | 👍 41 | 🔄 7 | 👀 未披露
-  - 🔗 链接: https://x.com/TheHackersNews/status/2132543817282916643 | 📅 2026-12-14
-
-- Ikotas Labs，gVisor $200,000，另有 Envoy $50,000
-  - 🌟 中文概述: 同一赛果帖。与冠军在同一隔离边界各打穿一次 gVisor，说明该沙箱在两天赛程里被独立重复突破。 | 👍 41 | 🔄 7 | 👀 未披露
-  - 🔗 链接: https://www.wiz.io/blog/zeroday-cloud-2026-hacking-competition-results | 📅 2026-12-14
-
-- @0xvivekd / B612：声称单笔 $100 万
-  - 🌟 中文概述: 与本期 payout 为同一团队帖，不是平台结算回执。详见最高赏金第二条。 | 👍 未披露 | 🔄 未披露 | 👀 未披露
-  - 🔗 链接: https://x.com/b612security/status/2132774928030269699 | 📅 2026-12-15
+- Vivek（B612）Immunefi 2026 榜眼与单笔百万美元
+  - 🌟 中文概述: 12 月 17 日访谈称其近期单漏洞兑现 $1,000,000，风险敞口约 $4 亿；2026 年累计超过 $140 万，含一笔 $250,000 Critical。方法是按资产深挖而非按漏洞类型撒网，流程几乎全由 AI 驱动。帖文在窗口内，但该百万美元是否发生在本统计窗口内原文未写明，不计入本期热度峰值。 | 👍 未披露 | 🔄 未披露 | 👀 未披露
+  - 🔗 链接: https://x.com/b612security/status/2133514045911453905 | 📅 2026-12-17
+- @ThisIsDK999 | Bugcrowd $6,250，类型为 PII 泄露
+  - 🌟 中文概述: 12 月 17 日公开到账，属于窗口内可核对的中等赏金，无进一步技术细节。 | 👍 未披露 | 🔄 未披露 | 👀 未披露
+  - 🔗 链接: https://x.com/mdp_sec/status/2133446096232034547 | 📅 2026-12-17
+- @cyberx00t | Bugcrowd $2,950
+  - 🌟 中文概述: 12 月 18 日到账帖，金额中等，漏洞类型未披露。 | 👍 未披露 | 🔄 未披露 | 👀 未披露
+  - 🔗 链接: https://x.com/mdp_sec/status/2133746585809084775 | 📅 2026-12-18
 
 **☕ 其他有趣八卦 / 吐槽 / 预警**
-- 本期无高互动/突破性情报
+- 补丁静默发布、公告迟到，成为本周云与 AI 产品的共同槽点：Kiro 修复领先公告约两个月；Cisco ASA 的 RCE 修复在 9 月加固包里，公开确认在野利用已是 12 月。只订阅 CVE 邮件的团队会在已有补丁后继续暴露。 | 👍 82 | 🔄 15 | 👀 未披露
+  - 🔗 来源: https://x.com/DarkWebInformer/status/2133305802207220089 | 📅 2026-12-16
+- SANS Stormcast（12 月 18 日）预警：蜜罐持续看到针对暴露 MCP 服务的扫描，以及用户名类似 claude、openclaw 的 SSH 登录尝试。AI 工具默认端口和本机代理正在变成侦察目标。 | 👍 未披露 | 🔄 未披露 | 👀 未披露
+  - 🔗 来源: https://isc.sans.edu/podcastdetail/9836 | 📅 2026-12-18
+- 赏金通胀与低估并存：$910 的 RCE 被拿出来讨论「资产等级压过漏洞等级」；同时 Web3 单笔仍可达百万美元。社区结论是看支付表和资产层级，而不是漏洞名字。 | 👍 未披露 | 🔄 未披露 | 👀 未披露
+  - 🔗 来源: https://x.com/mdp_sec/status/2133445126219526626 | 📅 2026-12-17
