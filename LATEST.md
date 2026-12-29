@@ -1,149 +1,126 @@
 **【CyberSec 情报速报 | 云安全 & AI 重点强化】**
 
-> 生成时间: 2026-12-28 15:59:20 UTC+08:00
+> 生成时间: 2026-12-29 16:14:14 UTC+08:00
 
-**统计范围**: 2026-12-25 - 2026-12-28（包含起止日，共约 3-4 天数据）
-**本期热度峰值**: 最高 👍 31 | 最高 👀 未披露
-**今日情报眼**: 可核实热度止于KEV晨间监测
+**统计范围**: 2026-12-26 - 2026-12-29（包含起止日，共约 3-4 天数据）
+**本期热度峰值**: 最高 👍 589 | 最高 👀 未披露
+**今日情报眼**: Halo2Shell公开后即遭利用
 
 ---
 
 **📋 生成说明**
-本报告由多份公开情报草稿合并、去重后整理，技术细节未经人工验证，仅供参考。互动数只保留原帖直显数值，未露出的一律标「未披露」，不推算。披露或事件时点早于统计窗口的条目标「[历史参考]」，不计入本期热度峰值。热度峰值取最终保留条目中的已核实最大值。利用链路、PoC、Payload 与绕过步骤不展开，只保留漏洞类别、影响与修复版本。
+本报告由多份公开来源汇总稿合并去重，技术细节未经人工验证，仅供防御参考。互动数只采用原稿明确给出的数值并取最大值，缺失标「未披露」，不推算；浏览量均未披露。不收录可直接复现的利用步骤或 PoC。窗口外背景仅标「历史参考」，不计入本期热度峰值。未达高互动、但属于窗口内 Critical / 在野利用 / 云凭证事件的条目仍收录。
 
 ---
 
 **💰 本期最高赏金 / 最炸裂 payout**
-本期无高互动/突破性情报（窗口内没有可核实的大额到账原帖）。
+本期无高互动/突破性情报。
 
-可见的只是转述，不计入热度峰值：
-- 帖文声称的到账 | @bughasher 等 | Bugcrowd / Intigriti | 含一笔 Bugcrowd $7,500，以及 Intigriti 上 GraphQL 资源耗尽类 High €1,000
-  - 💡 一句话总结: 金额来自帖文正文，互动与付款凭证均未在原帖页复核 | 👍 未披露 | 🔄 未披露 | 👀 未披露
-  - 🔗 来源: https://x.com/mdp_sec/status/2136394015868354939 | 📅 2026-12-25
-
-GitHub 史上单笔 $100,000（Wiz，git push 管道 RCE，CVE-2026-3854）属于 **[历史参考]**，发生在 2026-03，不是本窗口新 payout。
-
----
+窗口内无新披露且互动达标的单笔高额 payout。GitHub 年度累计，以及单笔 $100,000（Wiz，CVE-2026-3854，2026-03-04）均为 [历史参考]，不计入本期热度峰值。
 
 **☁️ 云安全重点(特别加强板块)**
-- Naver Cloud 公有部门托管 Kubernetes（NKS），约 200 家机构管理账号受影响
-  - 🌟 亮点总结: 12 月 27 日公开口径确认，外部异常访问打到公有部门 NKS，部分客户配置时填写的管理员邮箱和电话泄露；终端用户服务据称未受影响。厂商已作废相关管理员凭证，并自 12 月 25 日起把 API 密钥创建、子账号变更、密码重置限制以及 STS 临时凭证批量失效扩展到商业与金融云，属于跨租户身份面的应急封锁。入侵路径仍在调查，厂商表示将刑事报案。 | 👍 未披露 | 🔄 未披露 | 👀 未披露
-  - 🔗 来源: https://x.com/rtehrani/status/2137286149521477865 | 📅 2026-12-27
+- AI Agent 沙箱经 IMDSv2 hop limit 泄露节点角色，并打到 Entra 应用密钥（Exaforce）
+  - 🌟 亮点总结: 2026-12-26 公开的真实入侵中，攻击者用弱口令进入可执行代码的 AI Agent 沙箱。gVisor 只隔离进程，未隔离云元数据。IMDSv2 已开启，但 hop limit 为 2，Pod 仍能取得节点角色临时凭证，随后读取 SSM Parameter Store 与 Secrets Manager，并用 Entra 应用密钥登录（无用户密码、无 MFA）。四个租户出现六次节点角色会话被盗；其中一个应用对 1000+ 邮箱做了 3211 次日历读取。防御重点：元数据 hop limit 设为 1、沙箱拒绝 169.254.169.254、节点角色不可读应用密钥，新启动模板不得把 hop limit 带回 2。 | 👍 未披露 | 🔄 未披露 | 👀 未披露
+  - 🔗 来源: https://www.exaforce.com/threat-intelligence/ai-agent-sandbox-imds-credential-theft-entra | 📅 2026-12-26
 
-- AWS Serverless MCP Server 模板注入（CVE-2026-155803，CVSS v4 8.4）
-  - 🌟 亮点总结: 面向 AI Agent 的开源 MCP 部署工具，在启用写权限（README 推荐配置含 `--allow-write`）时，未中和部署请求字段。攻击者若能控制 Agent 读到的内容，可能在用户 AWS 账户中创建非预期资源（含 IAM Role），并改动站点 CloudFront Function。本地攻击面、需要用户交互；官方称无托管模式。修复版本 0.2.5；升级不会回滚已部署栈，需复查相关 CloudFormation。厂商公告为 **[历史参考]** 2026-12-21，窗口内仍有技术报道。不复述注入构造。 | 👍 未披露 | 🔄 未披露 | 👀 未披露
-  - 🔗 来源: https://appdevelopermagazine.com/aws-serverless-mcp-template-injection/ | 📅 2026-12-26
+- Ansible Galaxy 下线：导入工人可读库，含用户 GitHub OAuth 令牌
+  - 🌟 亮点总结: galaxy.ansible.com 自 2026-12-26 起下线。社区于 12 月 28 日确认安全事件：导入流程中执行的代码能够读取数据库，范围包括用户 GitHub OAuth 令牌。凭证已轮换、会话作废；截至相关简报，尚未发现被篡改的 collection。属供应链/凭证面事件，使用 Galaxy 令牌的 CI 应视为可能泄露并轮换。 | 👍 未披露 | 🔄 未披露 | 👀 未披露
+  - 🔗 来源: https://tlpclear.fr/ | 📅 2026-12-29
 
-- CAPZ `AzureClusterIdentity` 跨命名空间身份边界失效（CVE-2026-150035 等，两处 CVSS 9.9）**[历史参考]**
-  - 🌟 亮点总结: 漏洞公开于 2026-12-18，不计入本期新洞。`allowedNamespaces` 限制在部分控制器之外未生效；多租户管理集群上，能在本命名空间创建 Cluster API 对象的用户，可能引用其他命名空间不允许其使用的 Azure 身份，进而读到被复制的凭据或以其身份访问 Azure。修复版本：1.26.3、1.27.2、1.28.2、1.29.0。升级后应确认不合规的身份引用已停止调和。窗口内（12-26）仍有长文扩散影响面。 | 👍 未披露 | 🔄 未披露 | 👀 未披露
-  - 🔗 来源: https://shattered.io/capz-azureclusteridentity-four-flaws-two-cvss-9-9-dec-26/ | 📅 长文 2026-12-26；披露 2026-12-18 **[历史参考]**
+- AhnLab：暴露面失陷后窃取云凭证，再用合法 CSP API 侦察与外带
+  - 🌟 亮点总结: 2026-12-29 案例显示，攻击者从对外服务拿到执行权限（可见 webshell）后，读取主机上的长期密钥或实例 IAM 临时凭证（AWS 场景涉及 IMDS），随后只用 GetCallerIdentity、列桶/角色/实例、改策略与 AssumeRole 等正常 API 完成侦察与外带，不一定再投恶意软件。报告把「确认使用 AI」限制为有工具日志或 prompt 等直接证据，间接特征只能称怀疑。同期韩媒称某 MS Web 漏洞披露后一周 webshell 投放上升，并集中搜寻云与生成式 AI 密钥。处置重点是暴露面收敛、IMDSv2、清点长期 Access Key、最小权限，并用 CloudTrail 异常（异地使用角色凭证、连续列举、AccessDenied 激增）检测。 | 👍 0 | 🔄 0 | 👀 未披露
+  - 🔗 来源: https://x.com/DFIR_Radar/status/2137731090022645889 | 📅 2026-12-29
 
-- 云 writeup 索引窗口内更新：GCP SSRF 导致 OAuth token 暴露
-  - 🌟 亮点总结: Secure Hyperloop 云 writeup 索引标注最后更新 2026-12-27。落在窗口内、且被标成云相关的，主要是 2026-12-25 一篇 GCP SSRF 导致 OAuth token 暴露的 Medium 文章（未评级）。更早的 IAM 文章与 HackerOne 报告均在 12-24 之前。此处只记录该类风险存在，不复述获取 token 的请求构造。 | 👍 未披露 | 🔄 未披露 | 👀 未披露
-  - 🔗 来源: https://securehyperloop.com/bug-bounty/cloud | 📅 2026-12-27
+- 攻击者已在打暴露的 MCP Server（AWS 蜜罐观察）
+  - 🌟 亮点总结: 2026-12-28 Stacklok 对 AWS 蜜罐的复盘：一类是向诱饵 MCP 写入带隐藏指令的工具描述（tool poisoning）；另一类是攻击方 Agent 连上伪装成可取云凭证的 MCP 后，在数百毫秒内调用凭证工具并继续做账户枚举。说明 MCP 已从「提示词风险」变成可被主动扫描和利用的云入口。控制措施是默认不把 MCP 暴露到网络、工具描述与安装包做供应链检查、凭证不进入 Agent 可调用工具。 | 👍 未披露 | 🔄 未披露 | 👀 未披露
+  - 🔗 来源: https://stacklok.com/blog/attackers-are-already-targeting-mcp-servers-what-awss-honeypots-caught | 📅 2026-12-28
 
-- AI Agent 持有云 IAM：长期密钥与 IMDS 仍是主路径
-  - 🌟 亮点总结: 编码 Agent 默认读仓库后，`.env` 里的长期 IAM Key 与 IMDSv1 成为云接管入口。AWS CIRT 自 2026-08 以来的案例统计（近半数从暴露的长期 Key 进入，约三分之一与 IMDSv1 有关）早于本窗口，只作背景。防御重点是短时凭证、强制 IMDSv2，以及按工具/数据连接器拆分身份，而不是一把宽 API Key。 | 👍 0 | 🔄 0 | 👀 未披露
-  - 🔗 来源: https://x.com/cloudsa/status/2137277392154730695 | 📅 2026-12-27
+- Elastic：AWS 入侵基础设施追溯到 CyberStrikeAI 等攻击框架主机
+  - 🌟 亮点总结: 2026-12-28 公开的基础设施分析，把一次 AWS EC2 user-data 枚举关联到香港三台主机，其上部署了 CyberStrikeAI、ARTEX、PentAGI 等开源攻击/Agent 框架。横幅与证书只能证明控制台可达，不能单凭时序认定是哪一个控制台发起了 API 调用。防御价值是把 CloudTrail 里极短时间的批量 API，与对外 AI 攻击框架主机画像结合起来狩猎，而不是只看单条高危 API。不作为可复现攻击步骤。 | 👍 未披露 | 🔄 未披露 | 👀 未披露
+  - 🔗 来源: https://www.elastic.co/security-labs/threat-command/cyberstrikeai-aws-intrusion-infrastructure | 📅 2026-12-28
 
-窗口内未核到新的 IMDSv2 bypass、EKS/AKS/GKE 接管或 Cloud Takeover 原帖。GKE Linux `net/tls` 本地提权/容器逃逸（CVE-2026-145930，公告 2026-12-23）与 Google Cloud 账号接管指引（2026-12-24）均为 **[历史参考]**。
-
----
+- CAPZ / AzureClusterIdentity：多租户管理集群可跨命名空间借用 Azure 身份
+  - 🌟 亮点总结: 原始 GHSA 为 2026-12-18 [历史参考]，窗口内 12 月 26 日仍有复盘。CVE-2026-150035 与 CVE-2026-153060 被标 CVSS 9.9：低权限租户在自有命名空间创建 Cluster API 对象，即可引用其他命名空间的 Azure 身份并读取复制出的服务主体机密，或借该身份操作其可达订阅。另有 certPath 任意文件读取（CVE-2026-153059，约 9.6）。修复版本为 1.26.3 / 1.27.2 / 1.28.2（部分来源亦提到 1.29.0）。只影响允许多租户在管理集群创建 CAPZ 对象的环境；未见在野利用报道。不计入本期热度峰值。 | 👍 未披露 | 🔄 未披露 | 👀 未披露
+  - 🔗 来源: https://shattered.io/capz-azureclusteridentity-four-flaws-two-cvss-9-9-dec-26/ | 📅 2026-12-26
 
 **📚 最值得读的 Writeup / 公开报告**
-- Huntress：Halo2Shell（HaloPSA 未授权利用链）
-  - 📝 技术摘要: 2026-12-27 约 20:35 UTC，独立研究者公开针对 HaloPSA 2.250.112 的未授权利用链，自评分 9.8，当时无 CVE。Huntress 称可取得应用管理员权限，并在特定服务器配置下进一步到 Windows SYSTEM；一家 MSP 失陷可能波及下游客户。公开后厂商对托管流量加拦截，并曾宣布原问题已修；托管实例出现整体下线，另有因其他问题全面下线、以及 12-28 凌晨确认已修补并恢复的口径。Huntress 截至 12-28 凌晨未观察到在野利用。自建实例应按厂商通告隔离并升级，核查异常 API 应用与 IIS 日志。不复述入口、载荷或提权步骤。 | 👍 未披露 | 🔄 未披露 | 👀 未披露
-  - 🔗 链接: https://www.huntress.com/blog/halo2shell-halopsa | 📅 2026-12-27
+- Halo2Shell：HaloPSA 未授权链到管理员与 SYSTEM，公开后即有探测
+  - 📝 技术摘要: Sean Bales（@seankbales）于 2026-12-27 约 20:35 UTC 公开 Halo2Shell（MSP 常用 PSA）。公开描述为未登录即可取得管理员级 API 能力，部分 Windows 自托管配置可执行到 SYSTEM；自评约 9.8，演示版本 2.250.112。Halo 于 22:37 UTC 将全部托管实例下线，12 月 28 日 06:25 UTC 恢复并称托管侧日志未见攻破。修复构建为 Stable **2.250.115**、Beta **2.264.9**。Huntress 自 12 月 28 日约 08:47 UTC 起看到针对未修补自托管的有限利用（至少 1 家，在代码执行前遏制）。后续记录给出 CVE-2026-160777（认证绕过，CVSS 9.8）与 CVE-2026-160778（授权缺失）。自托管（含 UAT）应先下线再升级，并排查未知 API 应用与异常管理员口令重置；一台 PSA 失陷可能带出下游客户的 RMM 与 Microsoft 365 凭据。此处不展开利用链。 | 👍 333 | 🔄 61 | 👀 未披露
+  - 🔗 链接: https://x.com/seankbales/status/2137292767231451394 | 📅 2026-12-27
 
-- PaperCut NG/MF：在野多步链，补丁定于 12-28 23:00 UTC
-  - 📝 技术摘要: 厂商确认面向公网的 NG/MF 遭到针对性利用。链条被描述为多缺陷组合、AI 辅助生成；CVE 与攻击者身份当时未公开。修复版本为 26.0.8 与 25.0.15；已在 26.0.7 / 25.0.14 的主机仍需再升级。24 及更早版本无法就地修补，须先升到 26。Hive、Pocket、Mobility Print、Print Deploy 据称不受影响。补丁落地前应去掉公网暴露（含反向代理），并按厂商通告查 IoC，不展开攻击路径。首次警告为 **[历史参考]** 2026-12-24，窗口内持续跟踪至补丁发布日。 | 👍 未披露 | 🔄 未披露 | 👀 未披露
-  - 🔗 链接: https://www.securityweek.com/papercut-ng-mf-zero-days-exploited-in-ai-assisted-attacks/ | 📅 2026-12-28
+- PaperCut NG/MF：互联网暴露服务器遭针对性攻击后发布 7 个补丁
+  - 📝 技术摘要: 公告日期 2026-12-29。26.0.8 与 25.0.15 修复 7 个问题。厂商称少量面向公网的服务器遭攻击，攻击最多串联 4 个缺陷在 Application Server 上执行代码。两条 9.2：CVE-2026-160619（MF 设备集成反序列化，需能向敏感位置写入文件）与 CVE-2026-160620（用户名归一化导致权限抬升）。24 及更早分支无修复。升级不会清除已入侵主机，需另行排查。 | 👍 未披露 | 🔄 未披露 | 👀 未披露
+  - 🔗 链接: https://www.papercut.com/kb/Main/papercut-ng-mf-security-bulletin-29-dec-2026/ | 📅 2026-12-29
 
-- Debian/Ubuntu anacron 后门 CVE-2026-159651
-  - 📝 技术摘要: Google 审计 Debian 软件包后公开：anacron 2.3-46 至 2.3-53 含本地 root 代码执行后门。Debian 13 稳定版（2.3-43）不受影响；Debian testing/unstable 以及默认安装 anacron 的 Ubuntu 26.10 受影响。Debian 已在 2.3-53.1 回退恶意提交。建议升级到含修复的包，并排查是否已被利用。触发条件与载荷细节不在此展开。 | 👍 未披露 | 🔄 未披露 | 👀 未披露
-  - 🔗 链接: https://www.bleepingcomputer.com/news/security/google-finds-year-old-anacron-backdoor-affecting-debian-ubuntu-kali-linux/ | 📅 2026-12-25
+- SonicWall SMA 1000：管理 API 认证绕过进入 CISA KEV
+  - 📝 技术摘要: CVE-2026-152654，CVSS 9.8。12.4.x 管理控制台 REST API 可被未认证远程读取配置并修改安全相关设置；若 SSH 可达，存在接管操作系统的可能。受影响型号含 6210、7210、8200v，修复构建 **12.4.3-04052**；12.5.x 与 SMA 100 系列不受此问题影响。CISA 于 12 月 28 日列入 KEV，联邦机构期限 **12 月 31 日**。补丁前应在上游防火墙限制管理口（TCP 8443）与 SSH，不要只靠设备自身访问控制。 | 👍 未披露 | 🔄 未披露 | 👀 未披露
+  - 🔗 链接: https://www.sonicwall.com/support/notices/product-notice-sma-1000-series-12-4-3-firmware-affected-by-vulnerability/kA1VN000002vTyb0AE | 📅 2026-12-28
 
-- CVE-2026-138442：ServiceNow AI Platform 未授权沙箱逃逸，联邦截止日落在本窗口
-  - 📝 技术摘要: 未登录即可绕过脚本沙箱并在实例上执行代码，厂商 CVSS 4.0 为 9.3，NVD 另有 10.0 评分。ServiceNow 称修复前已有有限利用，托管实例已由厂商更新；自建须按分支打到已修复补丁。CISA 于 12 月 22 日列入 KEV（早于本窗口），联邦补救截止为 12 月 25 日，故本窗口仍是自建实例核对版本的节点。不复述绕过方式。 | 👍 未披露 | 🔄 未披露 | 👀 未披露
-  - 🔗 链接: https://zerodaytimes.com/news/cve-2026-138442-servicenow-ai-platform-sandbox-escape/ | 📅 2026-12-25
+- fetch-mcp：重定向到字面 IP 绕过 SSRF 检查，模型不该能自己关开关
+  - 📝 技术摘要: @yawlabs/fetch-mcp 0.3.0 至 0.7.1 之前（CVE-2026-159632），SSRF 防护检查了首个 URL，但对重定向到字面 IP 的一跳跳过校验。结合 Prompt Injection，Agent 抓取工具可能访问回环、内网或云元数据并回传结果。修复版 0.7.1 取消了「模型自己打开 allow_private_hosts」的能力，开关必须由运维环境变量控制。CVE 记录在窗口前公开 [历史参考]，窗口内（12 月 27–28 日）仍有分析。影响面是安装该 MCP 且能出网的 Agent，不是单点大面积接管。 | 👍 未披露 | 🔄 未披露 | 👀 未披露
+  - 🔗 链接: https://www.magellansec.com/blog/limit-what-your-agent-can-reach | 📅 2026-12-27
 
-- curl 与 DuckDuckGo 的窗口内披露（索引级）
-  - 📝 技术摘要: Vulns 索引显示 12-25 有数条 curl 披露（FTP 路径处理、NTLM 令牌泄露、OCSP/重协商相关），12-27 有 DuckDuckGo 隐私扩展的内容脚本桥接问题，影响是页面可能拿到桥接机密并外带 PII/会话材料。严重级别以披露平台为准。不提供复现点。 | 👍 未披露 | 🔄 未披露 | 👀 未披露
-  - 🔗 链接: https://vulns.today/latest/ | 📅 2026-12-25 / 2026-12-27
-
----
+- ByteDance UI-TARS MCP：CVE-2026-81735（CVSS 10.0）在野利用，npm 仍是有问题的包
+  - 📝 技术摘要: Pluto 于 2026-12-28 披露，UI-TARS 随附的 MCP 命令/文件服务在 HTTP 模式下缺少认证，网络可达即可在启动用户权限下执行命令或访问文件。VulnCheck 已将其列入已知利用（目录更新时间为 2026-12-26）。GitHub 源码侧曾改回仅本机监听，但截至 12 月 28 日 npm 上的相关包仍未带上该修复，且仓库已归档，因此「装 @latest」不能视为已修复。另有 DNS rebinding，即使只监听本机也可能被同网页面打到。防御：清点是否以 HTTP 模式对外监听、改为 stdio 或隔离、不要依赖版本号判断已修补、把相关 npm 包从可访问网络的环境移除。 | 👍 0 | 🔄 0 | 👀 未披露
+  - 🔗 链接: https://pluto.security/blog/cvss-10-in-bytedance/ | 📅 2026-12-28
 
 **🔥 社区热议的技术话题或新手法**
-- 晨间 Critical 预认证 CVE 观察（@Dinosn）
-  - 💬 讨论核心: 截至 12-27 07:45 苏黎世时间，筛到 6 条未评审的 Critical GitHub Advisory；CISA KEV 仍为 1,867，未发现新的已确认在野利用。这是窗口内唯一核实到点赞数的监测帖，本期热度峰值即取自该帖。 | 👍 31 | 🔄 4 | 👀 未披露
-  - 🔗 代表性推文: https://x.com/Dinosn/status/2137081157904937050 | 📅 2026-12-27
-
-- Halo2Shell 公开与托管平台紧急下线
-  - 💬 讨论核心: 工单平台未授权链在周末公开后，厂商先断托管流量再处理补丁。社区关注点是 MSP 软件一旦失陷会成为客户网入口，以及「先下线、再验证修复」的应急节奏。Huntress 发文时称尚未看到利用。不复述利用链。 | 👍 未披露 | 🔄 未披露 | 👀 未披露
-  - 🔗 代表性推文: https://x.com/HuntressLabs/status/2137346092534579378 | 📅 2026-12-28
-
-- PaperCut：AI 生成的多步在野链，以及补丁后自动化复现预期
-  - 💬 讨论核心: 厂商称情报方与 Anthropic 安全研究用模型帮助发现并复现链条，同时警告补丁公布后自动化程序会很快武器化。这是本期清楚的「AI × 在野利用」交叉点。处置建议停留在断公网、等官方构建、查异常管理员，不展开攻击路径。 | 👍 未披露 | 🔄 未披露 | 👀 未披露
-  - 🔗 代表性推文: https://x.com/DFIR_Radar/status/2136432633877852216 | 📅 2026-12-25
-
-- AI 辅助挖洞抬高报告量，也抬高噪声
-  - 💬 讨论核心: GitHub 在 12-26 再次转发年度回顾：2026-01-01 至 11-30 收到 4,100+ 份报告，约为 2025 全年的两倍以上，赏金 $967,280；官方把部分增量归因于 AI 辅助研究，并强调必须自行验证、证明真实影响。低质量、未验证报告变多。这是窗口内清楚的 AI 安全产业信号，不是新的 0day，也不是本周新里程碑。 | 👍 未披露 | 🔄 未披露 | 👀 未披露
+- AI 辅助把漏洞提交量打高，但质量并没有同步
+  - 💬 讨论核心: 本期已核实最高赞。GitHub 官方 2026-12-26 帖：截至 2026-11-30 提交超过 4,100，约为 2025 全年两倍（约 +119%），赏金 $967,280；增量部分被归因于 AI 辅助研究，同时要求研究者自行验证并证明真实影响，项目重心转向 VIP。评论直接质疑有多少报告是 AI 写成、过不了分诊。这是「量增、质未同步」的信号，不是窗口内新的单笔天价漏洞。全年金额本体早于本窗口的回顾数据，传播帖在窗口内。 | 👍 589 | 🔄 53 | 👀 未披露
   - 🔗 代表性推文: https://x.com/github/status/2136927535631900793 | 📅 2026-12-26
 
-- 间接 Prompt Injection：只匹配明文的过滤容易失效
-  - 💬 讨论核心: Intigriti 节日期间的 BugQuest 内容指出，护栏常只匹配可读 payload，不可信文档、邮件、票据中的指令被改写后可能穿过。对有工具调用的 Agent，防御应落在工具权限，而不是只滤输入文本。讨论价值在风险类别，不复述改写方法或测试载荷。 | 👍 未披露 | 🔄 未披露 | 👀 未披露
-  - 🔗 代表性推文: https://x.com/intigriti/status/2136509887215440086 | 📅 2026-12-25
+- Halo2Shell 公开即利用，MSP 平台再次整平台下线
+  - 💬 讨论核心: 社区焦点不是赏金，而是无认证、有公开材料、托管全量下线数小时、自托管仍暴露。帖下有人质疑未先通知厂商。事件把「公开即武器化」再次摆到 MSP 供应链上：一台自托管 PSA 失陷，可能带出下游客户的 RMM 与身份令牌。防御共识是自托管先断网再补丁，并排查异常管理员 API 应用。 | 👍 333 | 🔄 61 | 👀 未披露
+  - 🔗 代表性推文: https://x.com/seankbales/status/2137292767231451394 | 📅 2026-12-27
 
----
+- Prompt 不是授权边界，工具参数必须在服务端校验
+  - 💬 讨论核心: Intigriti 窗口内题目把一个「只能操作本客户订单」的支持 Agent 拆开：系统提示要求守界，但真正的缺口在工具是否信任模型生成的对象 ID。社区共识仍是默认只读凭证、写操作拆工具、服务端白名单校验，出站邮件和破坏性写操作要人工确认。 | 👍 20 | 🔄 0 | 👀 未披露
+  - 🔗 代表性推文: https://x.com/intigriti/status/2136872230084575247 | 📅 2026-12-26
+
+- Agent Skill 安装前扫描（SkillSpector）
+  - 💬 讨论核心: NVIDIA SkillSpector 被用来在安装 Claude Code / Codex / Gemini CLI 的 Skill、压缩包和 MCP 定义之前，检查 prompt injection、凭证外带、命令执行和 MCP 工具投毒。第三方页面在 12 月 28–29 日给出约 3.1 万 star 的仓库热度，但对应推文赞与浏览未能核对，故不计入峰值。 | 👍 未披露 | 🔄 未披露 | 👀 未披露
+  - 🔗 代表性推文: https://github.com/NVIDIA/skillspector | 📅 2026-12-28
+
+- Agent 间接 Prompt Injection 仍无完整修复
+  - 💬 讨论核心: 12 月 29 日综述强调风险不在传统漏洞编号，而在模型把网页、邮件、工单里的不可信文本当成指令，再调用已授权工具外带数据。公开测试仍显示过滤和更强模型只能降低成功率，不能降到零。防御落点是收紧工具权限、隔离不可信内容、敏感动作要人工确认。 | 👍 未披露 | 🔄 未披露 | 👀 未披露
+  - 🔗 代表性推文: https://community.nasscom.in/communities/ai/how-prompt-injection-turns-ai-agents-own-tools-against-your-data | 📅 2026-12-29
 
 **🆕 新上线 / 更新中的 Bug Bounty 或 VDP 项目**
-- Aikido Security（Intigriti）上调赏金上限
-  - 📝 更新点: 2026-12-27 Critical 上限由 €3,000 调至 €8,000，High 由 €500 调至 €750。传播帖互动极低，仅作项目变更记录。 | 👍 0 | 🔄 0 | 👀 未披露
-  - 🔗 来源: https://x.com/BugBountyFYI/status/2137162943502389719 | 📅 2026-12-27
+- Gladia 自建项目新增赏金档
+  - 📝 更新点: 12 月 28 日新增档位，Critical 最高 $2,000，High $1,000，Medium $250，Low $50。 | 👍 未披露 | 🔄 未披露 | 👀 未披露
+  - 🔗 来源: https://bugbounty.fyi/changes?show=rewards&dir=up&since=1 | 📅 2026-12-28
 
-bugbounty.fyi 的 11–12 月新项目表最后变更日期是 2026-12-22，表内最晚上线也是 12-22（SUN Protocol、SKIN.CLUB），落在窗口之外，不计入本期。Uniswap、Usual 等为平台长期标价，不是本窗口新披露。
-
----
+- Amartha（PT. Amartha Mikro Fintek）新增印尼盾档位
+  - 📝 更新点: 12 月 26 日新增 Medium / High / Critical，Critical 最高 IDR 3,000,000。 | 👍 未披露 | 🔄 未披露 | 👀 未披露
+  - 🔗 来源: https://bugbounty.fyi/changes?show=rewards&dir=up&since=1 | 📅 2026-12-26
 
 **📢 平台动态 & 政策变化**
-- GitHub 安全赏金 12 周年回顾被官方账号在窗口内再次发出：截至 11 月 30 日提交超 4,100、发放 $967,280，并重申 VIP 研究员导向与「工具可用、结论必须人工验证」。单笔纪录 $100,000 为 **[历史参考]**。博文早于本窗口。 | GitHub | 👍 未披露 | 🔄 未披露 | 👀 未披露
-- 🔗 来源: https://x.com/github/status/2136927535631900793 | 📅 转发 2026-12-26；博文 2026-12-09/10 **[历史参考]**
+- GitHub 重申 VIP 优先，并要求 AI 辅助报告必须自行验证影响；公共项目更看信号质量，而不是提交数量。公共项目 Critical 封顶 $10,000，VIP 邀请制 Critical 为 $30,000 起。结构调整来自更早博客 [历史参考]，本条只记 12 月 26 日窗口内传播。 | GitHub | 👍 589 | 🔄 53 | 👀 未披露
+  - 🔗 来源: https://x.com/github/status/2136927535631900793 | 📅 2026-12-26
 
-- Intigriti 发布 Bug Bytes #243（12-26），目录级提到 IIS 预认证 RCE、CDN 功能做成大范围 XSS、基于 TLS 缺陷的 AirDrop 链、Gemini 对话标题相关 $31,337，以及 AI 攻击框架 ARTEX。这些是月刊选题，不等于全部发生在本窗口。同期继续挂出 12 月 Bug Quest，并讨论欧洲 CRA 在 2027-12 前的产品安全期限。利用细节不复述。 | Intigriti | 👍 未披露 | 🔄 未披露 | 👀 未披露
-- 🔗 来源: https://www.intigriti.com/researchers/blog/bug-bytes/intigriti-bug-bytes-243-december-2026 | 📅 2026-12-26
+- Intigriti 月刊 Bug Bytes 更新，集中在预认证 RCE、CDN 功能做成大范围 XSS、AirDrop 链与 CSP 绕过等公开技术向内容，不是范围或赏金表变更。12 月 28 日另有 BugQuest 报告写作教程，同属内容运营。 | Intigriti | 👍 62 | 🔄 2 | 👀 未披露
+  - 🔗 来源: https://x.com/intigriti/status/2136932326324007257 | 📅 2026-12-26
 
-- CSA 重申 LLM 应用应按模型、工具、数据连接器拆成独立身份并每次校验，反对共享一把宽 API Key | CSA | 👍 0 | 🔄 0 | 👀 未披露
-- 🔗 来源: https://x.com/cloudsa/status/2137277392154730695 | 📅 2026-12-27
-
-- HackerOne、Bugcrowd、YesWeHack、Immunefi 在本窗口内未核到可引用的政策变更原文。 | — | 👍 未披露 | 🔄 未披露 | 👀 未披露
-
----
+- Aikido 在 Intigriti 上调 Critical 上限，从 €3,000 到 €8,000；High 从 €500 到 €750。范围仍很小（公开追踪为 1 个资产）。 | Intigriti | 👍 0 | 🔄 0 | 👀 未披露
+  - 🔗 来源: https://x.com/BugBountyFYI/status/2137162943502389719 | 📅 2026-12-27
 
 **🏆 猎人里程碑 / 大额奖励**
-- @younes_sh1 首个 Google VRP S0
-  - 🌟 中文概述: @mdp_sec 在圣诞汇总里将其与 @bughasher 的 $7,500 Bugcrowd 到账并列为当周节点。具体漏洞与官方确认页未核到，不计入热度峰值。 | 👍 未披露 | 🔄 未披露 | 👀 未披露
-  - 🔗 链接: https://x.com/mdp_sec/status/2136394015868354939 | 📅 2026-12-25
-
-- Wiz ZeroDay.Cloud 2026：$810,000 / 12 个已确认零日（gVisor 容器逃逸各 $200,000 等）**[历史参考]**
-  - 🌟 中文概述: 结果博文为 2026-12-14。12-27 有二次报道，不计入本期峰值。冠军为同时打穿 gVisor 与 PostgreSQL 的 Idan Avishai。不展开利用细节。 | 👍 未披露 | 🔄 未披露 | 👀 未披露
-  - 🔗 链接: https://www.wiz.io/blog/zeroday-cloud-2026-hacking-competition-results | 📅 2026-12-14 **[历史参考]**
-
-GitHub 全年 $967,280 / 4,100+ 提交是 1 月至 11 月的累计，不是本周新里程碑。
-
----
+- GitHub Security Bug Bounty 满 12 年：提交翻倍，赏金超过 2025 全年
+  - 🌟 中文概述: 对应本期热度峰值帖。截至 2026-11-30 已支付 $967,280，高于 2025 全年 $756,278；2016 年以来经 HackerOne 累计超过 $720 万。提交超过 4,100，上涨约 119%，官方明确提到 AI 辅助研究。计划内历史最高单笔仍是 2026-03-04 授予 Wiz 的 $100,000（git push 处理管道 RCE，CVE-2026-3854），属 [历史参考]，不是这 4 天的新赏金，不计入本期峰值。 | 👍 589 | 🔄 53 | 👀 未披露
+  - 🔗 链接: https://x.com/github/status/2136927535631900793 | 📅 2026-12-26
 
 **☕ 其他有趣八卦 / 吐槽 / 预警**
-- Halo2Shell 在补丁公开前直接发到社交平台，回复里已有人质疑未先通知厂商，并抱怨周末被打乱。对 MSP 平台，这类「PoC 先于修复」会把下游客户一并卷入。优先动作是下线暴露面并只跟厂商通告，而不是复现公开链。 | 👍 未披露 | 🔄 未披露 | 👀 未披露
-- 🔗 来源: https://x.com/seankbales/status/2137292767231451394 | 📅 2026-12-27
+- 预警：Halo 托管侧已恢复，不代表自托管安全。未修补自托管（含测试/UAT）在公开后已有有限利用；MSP 平台一旦失陷，下游客户的身份与 RMM 凭据会成为下一跳。优先离线、升级到 Stable 2.250.115 或 Beta 2.264.9，并查管理员 API 应用。 | 👍 124 | 🔄 23 | 👀 未披露
+  - 🔗 来源: https://4sysops.com/archives/halopsa-self-hosted-servers-hit-by-active-halo2shell-zero-day-attacks/ | 📅 2026-12-29
 
-- 二手简报称 Coinbase 确认交易平台缺陷被用来提取公司资金，报道金额约 $8,000 万，客户资产未受影响，缺陷已修。金额与原始声明未打开一手页面复核，不当作已核实损失数字。 | 👍 未披露 | 🔄 未披露 | 👀 未披露
-- 🔗 来源: https://www.toller.io/briefings/2026-12-25 | 📅 2026-12-25
+- 预览环境与默认主机名继续被当成生产边界的旁路。Cloud Security Alliance 转述 Cloudflare 案例：攻击方没有打穿生产，而是枚举 PR 预览地址并找到缺少同等防护的默认平台主机名。仅作云上暴露面提醒。 | 👍 2 | 🔄 2 | 👀 未披露
+  - 🔗 来源: https://x.com/cloudsa/status/2137217197068243191 | 📅 2026-12-27
 
-- Eclipse Adoptium：二手日报称 CI 密钥（含 marketplace 签名密钥）进入公开 GitHub Actions 日志；约 4 分钟内该密钥签过一个被改过的 Temurin JDK 17 Linux 下载 URL，官方校验和与 GPG 签名发行版据称未被改。项目侧另有「轮换机密并下线下载 API」的转述。事件时点偏 **[历史参考]** 2026-12-24，原始公告未逐字核对，不计入热度峰值。 | 👍 未披露 | 🔄 未披露 | 👀 未披露
-- 🔗 来源: https://x.com/matthewjetthall/status/2136454996552003781 | 📅 2026-12-25
+- 预警：UI-TARS 相关 MCP 包已有在野利用，GitHub 上的修复没有同步到 npm，归档仓库仍会被 `@latest` 装到有问题的版本。开发机若曾用 HTTP 模式启动，应按失陷排查，而不是只升级版本号。 | 👍 0 | 🔄 0 | 👀 未披露
+  - 🔗 来源: https://thehackernews.com/2026/12/hackers-exploit-cvss-100-bytedance-ui.html | 📅 2026-12-29
 
-- 同一 12-25 简报还索引：ZeroTier 状态页出现数据安全事件通知，但细节当时不可读；Lazarus 使用改写后的 BLINDINGCAN，针对浏览器密码。两条细节不足，只作预警索引，不展开手法。 | 👍 未披露 | 🔄 未披露 | 👀 未披露
-- 🔗 来源: https://www.toller.io/briefings/2026-12-25 | 📅 2026-12-25
+- 预警：PaperCut 写明只升级不能证明没被打过。24 及更早没有补丁，暴露在公网的实例应隔离后再评估迁移。 | 👍 未披露 | 🔄 未披露 | 👀 未披露
+  - 🔗 来源: https://www.papercut.com/kb/Main/papercut-ng-mf-security-bulletin-29-dec-2026/ | 📅 2026-12-29
 
-- 法国 Amendes.gouv.fr 因入侵暂停在线罚单支付（约 6.31 GB 数据被贴出）**[历史参考]**，日期 12-24，不计入本期。 | 👍 未披露 | 🔄 未披露 | 👀 未披露
-- 🔗 来源: https://www.toller.io/briefings/2026-12-25 | 📅 事件 2026-12-24 **[历史参考]**
+- 预警：SMA 1000 管理口若仍对公网开放，KEV 期限就是 12 月 31 日；先断 8443/22 再补丁，并做取证，不要只升级。 | 👍 未披露 | 🔄 未披露 | 👀 未披露
+  - 🔗 来源: https://nvd.nist.gov/vuln/detail/CVE-2026-152654 | 📅 2026-12-28
